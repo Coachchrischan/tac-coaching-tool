@@ -39,7 +39,8 @@ CLASSES = ["Upper Body Strength", "Lower Body Strength", "Full Body Strength",
 EVENTS = {"Handstand Workshop", "Hyrox Workshop", "Hyrox Sim Sub60", "Hyrox Sim Sub75", "Hyrox Sim Sub90", "Hyrox Sim Sub105", "Hyrox Sim Sub120"}
 STAFF = ["Ji Wallace", "Dana Coles", "Stephanie Chung", "Anthony Lett",
          "Harry Crawford", "Katie Dall", "Chris Chan", "Jordan Lambert", "Katie O'Brien",
-         "Madi Pearson", "Alanah Kennedy", "Mike Towner"]
+         "Madi Pearson", "Alanah Kennedy", "Mike Towner", "Carmen Lee-Schneider",
+         "Todd Shannon"]
 ROOMS = ["Functional Training Zone", "Group Fitness Room", "Gym Floor", "Run Club"]
 
 
@@ -77,21 +78,40 @@ def from_csv(text: str) -> list[dict]:
 
 ROW = re.compile(
     r"^\s*(?P<room>.+?)\s+(?P<time>\d{1,2}:\d{2}:\d{2}\s*[ap]m)\s+(?P<cap>\d+)\s+(?P<inn>\d+)\s+"
-    r"(?P<ns>\d+)\s+(?P<canc>\d+)\s+(?P<booked>\d+)\s+(?P<wait>\d+)\s+Teneriffe\s+"
-    r"(?P<dow>[A-Z][a-z]+day)\s+(?P<dm>\d{1,2} [A-Z][a-z]{2})(?: (?P<y>\d{4}))?\s+(?P<rest>.*)$")
+    r"(?P<ns>\d+)\s+(?P<canc>\d+)\s+(?P<booked>\d+)\s+(?P<wait>\d+)\s+Teneriffe\s*"
+    r"(?P<dow>[A-Z][a-z]+day)\s+(?P<dm>\d{1,2} [A-Z][a-z]{2})(?: (?P<y>\d{4}))?\s*(?P<rest>.*)$")
+
+
+# Words in a row's text cells that are never part of a coach's name.
+FILLER = {"Athletic", "Club", "Teneriffe", "Room", "Training", "Zone", "Group", "Fitness", "Gym",
+          "Floor", "day", "days,", "day,"}
+
+
+def tokens(words: str) -> set[str]:
+    """Words of the wrapped cells, with a hyphenated name that wrapped rejoined
+    ('Lee-' on one line and 'Schneider' on the next becomes 'Lee-Schneider')."""
+    ws = words.split()
+    out = set(ws)
+    out.update(a + b for a in ws if a.endswith("-") for b in ws if not b.endswith("-"))
+    return out
 
 
 def event_staff(words: str, line: str) -> str:
-    """Coach for a row; workshops and events may have none listed."""
+    """Coach for a row. The report can leave the coach blank, for workshops and
+    sometimes for a regular class; that row is recorded as "Not listed"."""
     cls = pick(words, CLASSES, "classes", line)
-    if cls in EVENTS and not any(all(w in words.split() for w in n.split()) for n in STAFF):
-        return "Not listed"
+    toks = tokens(words)
+    if not any(all(w in toks for w in n.split()) for n in STAFF):
+        left = [w for w in words.split() if w not in FILLER and w not in cls.split()
+                and not re.fullmatch(r"[\d:,]+", w)]
+        if cls in EVENTS or not left:
+            return "Not listed"
     return pick(words, STAFF, "staff", line)
 
 
 def pick(words: str, names: list[str], what: str, line: str) -> str:
-    norm = " ".join(words.split())
-    hits = [n for n in names if all(w in norm.split() for w in n.split())]
+    toks = tokens(words)
+    hits = [n for n in names if all(w in toks for w in n.split())]
     if not hits:
         sys.exit(f"Unknown {what} in report row: {line.strip()!r}\n"
                  f"Add it to {what.upper()} in class-reports/ingest.py and re-run.")
