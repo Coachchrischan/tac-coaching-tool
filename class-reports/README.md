@@ -42,8 +42,9 @@ in. The weekly CSVs still hold every row, so a class can be added back later.
 
 ## Public holidays and the Christmas break
 
-`holidays.csv` lists Queensland (Brisbane) public holidays. Any week with one,
-or with days in the Christmas break (22 Dec to 5 Jan, set in `build.py`), or
+`holidays.csv` lists Queensland (Brisbane) public holidays, plus any day the gym
+ran no classes for another reason, such as a TAC event (kind `no classes`).
+Any week with one, or with days in the Christmas break (22 Dec to 5 Jan, set in `build.py`), or
 with fewer classes than usual is labelled as a short week. The report then
 shows a full-week equivalent (check-ins per class times the usual number of
 classes) and compares on that basis, and sessions on those days are left out

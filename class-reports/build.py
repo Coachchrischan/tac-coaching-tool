@@ -100,7 +100,16 @@ def load_holidays():
     return {date.fromisoformat(r["date"]): r["name"] for r in csv.DictReader(HOLIDAYS_FILE.open())}
 
 
+def load_public_years():
+    """Years that have real public holidays listed (gym closures don't count)."""
+    if not HOLIDAYS_FILE.exists():
+        return set()
+    return {date.fromisoformat(r["date"]).year for r in csv.DictReader(HOLIDAYS_FILE.open())
+            if r.get("kind") != "no classes"}
+
+
 HOLIDAYS = load_holidays()
+PUBLIC_YEARS = load_public_years()
 
 
 def in_christmas_break(d):
@@ -555,7 +564,7 @@ h1{{font-family:Fraunces,Georgia,serif;font-size:34px;margin:0 0 4px}}
     if this["short"]:
         lines.append(f"Short week: {'; '.join(this['notes'])}. Full-week equivalent about {this['full']} check-ins.")
     upcoming = {(this_wk + timedelta(days=7 * k)).year for k in range(0, 60)}
-    missing = sorted(y for y in upcoming if not any(d.year == y for d in HOLIDAYS))
+    missing = sorted(y for y in upcoming if y not in PUBLIC_YEARS)
     if missing:
         lines.append(f"WARNING: holidays.csv has no Queensland public holidays for {', '.join(map(str, missing))}. Add them.")
     (OUT / "summary.txt").write_text("\n".join(lines) + "\n")
