@@ -366,8 +366,30 @@ def slots(rows):
         s.setdefault("coaches", []).append(r["staff"])
     for s in S.values():
         # label each slot with its regular coach, so a one-off cover does not rename it
-        s["staff"] = max(set(s["coaches"]), key=lambda c: (s["coaches"].count(c), c == s["coaches"][-1]))
+        s["staff"] = REGULAR.get(s["slot"]) or pick_regular(s["coaches"])
     return S
+
+
+NOT_LISTED = "Not listed"
+REGULAR = {}  # slot -> regular coach over the whole history, set in build()
+
+
+def pick_regular(coaches):
+    """The coach who ran a slot most often; ties go to the most recent.
+    A blank coach ("Not listed") never counts unless nobody else is named."""
+    named = [c for c in coaches if c != NOT_LISTED] or coaches
+    last = {c: i for i, c in enumerate(named)}
+    return max(set(named), key=lambda c: (named.count(c), last[c]))
+
+
+def set_regular(rows):
+    """Fix each slot's regular coach from all the data, so a run of covers in
+    the recent weeks shown doesn't rename it."""
+    by = {}
+    for r in sorted(rows, key=lambda r: r["d"]):
+        by.setdefault(r["slot"], []).append(r["staff"])
+    REGULAR.clear()
+    REGULAR.update({k: pick_regular(v) for k, v in by.items()})
 
 
 def ordered_slots(S):
@@ -494,6 +516,7 @@ def data_block(rows, weeks, W):
 
 def build():
     rows = load()
+    set_regular(rows)
     weeks = sorted({r["wk"] for r in rows})
     W = {w: totals([r for r in rows if r["wk"] == w]) for w in weeks}
     adjust(W, weeks)

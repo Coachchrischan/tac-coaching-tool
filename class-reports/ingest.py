@@ -40,7 +40,7 @@ EVENTS = {"Handstand Workshop", "Hyrox Workshop", "Hyrox Sim Sub60", "Hyrox Sim 
 STAFF = ["Ji Wallace", "Dana Coles", "Stephanie Chung", "Anthony Lett",
          "Harry Crawford", "Katie Dall", "Chris Chan", "Jordan Lambert", "Katie O'Brien",
          "Madi Pearson", "Alanah Kennedy", "Mike Towner", "Carmen Lee-Schneider",
-         "Todd Shannon"]
+         "Todd Shannon", "Riley Martin"]
 ROOMS = ["Functional Training Zone", "Group Fitness Room", "Gym Floor", "Run Club"]
 
 
