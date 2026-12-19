@@ -1,4 +1,4 @@
-Week of 7 Dec: 307 check-ins over 31 classes (9.9 per class), 15 no-shows (5%), 28 waitlisted.
-Last week: 307 check-ins (9.9 per class), no-show rate 8%.
+Week of 14 Dec: 285 check-ins over 31 classes (9.2 per class), 23 no-shows (7%), 37 waitlisted.
+Last week: 307 check-ins (9.9 per class), no-show rate 5%.
 Before programming: 6.6 check-ins per class, no-show rate 23%.
 WARNING: holidays.csv has no Queensland public holidays for 2028. Add them.
